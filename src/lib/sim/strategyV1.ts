@@ -9,7 +9,7 @@ export interface StrategyV1 {
   id: string;
   name: string; // 30자 이내
   updatedAt: number;
-  universe: { kind: 'group'; groupId: string } | { kind: 'symbols'; symbols: string[] }; // 최대 8종목
+  universe: { kind: 'group'; groupId: string } | { kind: 'symbols'; symbols: string[] }; // 최대 MAX_SYMBOLS종목
   period: { from: string; to: string }; // KST YYYY-MM-DD, 양끝 포함
   capital: { initial: number; perBuyPct: number };
   entry: {

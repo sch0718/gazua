@@ -22,7 +22,7 @@ export const NAME_MAX = 30;
 /** 선정 기준 상위 N의 한도(TAKE_MAX) */
 export const PICKS_MAX = 30;
 /** sim/defaults.ts MAX_SYMBOLS와 같다 */
-export const SIM_SYMBOLS_MAX = 8;
+export const SIM_SYMBOLS_MAX = 30;
 
 export type ResultFail = { code: 'invalid' | 'unknown-field' | 'reference'; path: string };
 
