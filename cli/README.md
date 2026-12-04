@@ -72,6 +72,7 @@ Drive 전달용 환경변수는 아래 「Drive 전달」 절에 있어요.
 | `gazua strategies [--raw]` | 전략 목록과 규칙 요약(`--raw`면 원 규칙도) | ○ | |
 | `gazua quote <종목…>` | 현재가 | | ○ |
 | `gazua auto` | 설정한 전략을 장중 한 번 판정하고 연습 또는 실전 주문을 처리해요 |
+| `gazua sector` | 분야별 대표주 흐름(15분)을 읽고 강한 분야의 대표주를 가상 매매해요(연습 전용). `sector report`는 누적 손익이에요 |
 | `gazua order buy\|sell <종목> <수량> <지정가> [--yes]` | 요약, --yes면 맥 프록시로 토스 주문 한 건 | | 토스 |
 | `gazua holdings` | 토스 국내 보유(수량·평단) | | 토스 |
 | `gazua signals --strategy <이름\|ID> [--today] [--propose]` | 조건 신호 + (토스) 보유 기준 매도 판정(`--propose`면 주문안도) | ○ | ○ |
@@ -366,3 +367,12 @@ bash scripts/macos/auto-agent/uninstall-digest.sh
 - 실전을 멈추려면 `ORDER_STOP_FILE` 경로에 중지 파일을 만들어요(기본 `touch ~/gazua-order.stop`). 새 매수와 매도를 모두 막아요. 토스 앱에서 접수 주문과 잔량을 확인하고 필요하면 직접 취소해요. 실전 원장 `auto-positions.json`과 감사 로그(`ORDER_AUDIT_LOG`)는 보관해요. 필요하면 `ORDER_ENABLED`를 끄고 `proxy/macos/install.sh`로 재시작해요. 자동 실행만 연습으로 돌리려면 `AUTO_MODE=dry`, 당일 청산만 끄려면 `AUTO_DAY_CLOSE_AT=off`로 바꿔요. 이 키를 지원하기 전 CLI로 되돌릴 때는 해당 줄을 지우고, 원장에 매도 대기(`pendingSell`)가 있는 포지션이 없을 때 되돌려요(예전 CLI는 당일 부분 매수 대기를 읽지 못해요).
 
 실전 전환은 2026-11-21에 사용자가 결정했어요. 첫 실전 거래일 장 마감 뒤 청산 주문별로 감사 로그의 전송·접수, 토스 앱의 체결 수량과 장 종료 잔량을 확인해요. 잔량이 있으면 다음 거래일 청산도 확인해요. 2026-12-05에는 실전을 켠 날부터 같은 항목을 점검하고, 2026-12-27에는 감사 로그의 자동 실행 주문을 확인해요. 투자 조언 아님.
+
+## 분야 흐름 단타(`gazua sector`)
+
+분야(반도체·2차전지·바이오·조선·방산·금융·자동차·인터넷·게임)별 대표주의 10분봉을 15분 경계로 보간해 같은 비중으로 평균낸 「분야 흐름」을 읽어요. 실주문은 없고 `~/.config/gazua/sector-dry.json`에 가상 매매만 쌓아요. 분야·종목은 `sector.json`의 `{"sectors":[{"name","symbols":[{"code","name"}]}]}`로 바꿀 수 있고 전체 30종목까지예요.
+
+- 진입(09:45~14:30): 분야 흐름이 15분봉 2개 연속 올랐고, 장 시작 대비 +0.5% 이상이며, KODEX 200보다 강하고, 직전 15분에 오른 종목이 절반 이상일 때예요. 그 분야에서 장 시작 대비 +5% 이하이면서 가장 덜 오른 대표주를 사요. 하루 3회, 분야당 1종목, 회당 처음 자금(`SECTOR_SEED`, 기본 1,000만 원)의 10%예요.
+- 청산: 손절 −2%, 익절 +5%, 분야 흐름이 15분봉 2개 연속 하락, 15:00 정리, 전날 남은 포지션 정리 중 먼저 걸리는 것이에요.
+- 15분 경계마다 분야별 흐름을 `sector-signals.jsonl`에 한 줄씩 남겨요. 거래량 자료가 없어 대표주는 거래대금 대신 「덜 오른 순서」로 골라요.
+- 환경변수: `SECTOR_SEED`, `SECTOR_TAKE_PCT`, `SECTOR_STOP_PCT`, `SECTOR_MAX_ENTRIES`, `SECTOR_POSITION_PCT`, `SECTOR_BUY_SLIPPAGE_PCT`, `SECTOR_SELL_SLIPPAGE_PCT`(기본 0.3).
