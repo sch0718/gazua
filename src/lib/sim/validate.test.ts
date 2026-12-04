@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { itemsOf } from '../../sheets/testApp';
-import { MAX_STRATEGIES, NAME_MAX, newStrategy } from './defaults';
+import { MAX_STRATEGIES, MAX_SYMBOLS, NAME_MAX, newStrategy } from './defaults';
 import { resolveSymbols, ruleIssues, strategyIssues } from './validate';
 import { newStrategyV1, sanitizeStrategiesV1 as sanitizeStrategies } from './strategyV1';
 import { patternEntryOf } from './patternBlock';
@@ -166,20 +166,20 @@ describe('sanitizeStrategies', () => {
     expect(sanitizeStrategies(null)).toEqual({ strategies: [], repaired: false });
   });
 
-  it('범위 밖 숫자는 기본값, 종목은 8개까지', () => {
+  it('범위 밖 숫자는 기본값, 종목은 MAX_SYMBOLS개까지', () => {
     const bad = structuredClone(s) as any;
     bad.capital.perBuyPct = 500;
     bad.entry.triggers.maCross.period = 1;
     bad.exit.takeProfit = [];
     bad.costs.feePct = 2;
-    bad.universe = { kind: 'symbols', symbols: Array.from({ length: 10 }, (_, i) => `00000${i}`) };
+    bad.universe = { kind: 'symbols', symbols: Array.from({ length: MAX_SYMBOLS + 2 }, (_, i) => String(i).padStart(6, '0')) };
     const { strategies, repaired } = sanitizeStrategies({ strategies: [bad] });
     const [r] = strategies;
     expect(r.capital.perBuyPct).toBe(10);
     expect(r.entry.triggers.maCross.period).toBe(20);
     expect(r.exit.takeProfit).toEqual([{ pct: 15, sellPct: 100 }]);
     expect(r.costs.feePct).toBe(0.015);
-    expect(r.universe).toEqual({ kind: 'symbols', symbols: bad.universe.symbols.slice(0, 8) });
+    expect(r.universe).toEqual({ kind: 'symbols', symbols: bad.universe.symbols.slice(0, MAX_SYMBOLS) });
     expect(repaired).toBe(true);
   });
 
@@ -308,9 +308,9 @@ describe('sanitizeStrategies: 있는 값을 바꾸면 repaired', () => {
     expect(sanitizeStrategies(null)).toEqual({ strategies: [], repaired: false });
   });
 
-  it('이미 세던 것들도 하나씩 따로 repaired: 이름 31자, 겹치는 id, 21개째, 익절 4단계, 종목 9개, 겹치거나 문자열 아닌 종목', () => {
+  it('이미 세던 것들도 하나씩 따로 repaired: 이름 31자, 겹치는 id, 21개째, 익절 4단계, 종목 상한 초과, 겹치거나 문자열 아닌 종목', () => {
     const syms = (symbols: unknown[]) => one((x) => (x.universe = { kind: 'symbols', symbols }));
-    const nine = Array.from({ length: 9 }, (_, i) => `00000${i}`);
+    const nine = Array.from({ length: MAX_SYMBOLS + 1 }, (_, i) => String(i).padStart(6, '0'));
     const longName = one((x) => (x.name = 'ㄱ'.repeat(NAME_MAX + 1)));
     expect(longName.strategies[0].name).toHaveLength(NAME_MAX);
     expect(longName.repaired).toBe(true);
@@ -323,7 +323,7 @@ describe('sanitizeStrategies: 있는 값을 바꾸면 repaired', () => {
     expect(sanitizeStrategies({ strategies: many.slice(0, MAX_STRATEGIES) }).repaired).toBe(false);
     expect(one((x) => (x.exit.takeProfit = [1, 2, 3, 4].map((n) => ({ pct: n * 5, sellPct: n === 3 || n === 4 ? 100 : 10 })))).repaired).toBe(true);
     expect(syms(nine).repaired).toBe(true);
-    expect(syms(nine.slice(0, 8)).repaired).toBe(false);
+    expect(syms(nine.slice(0, MAX_SYMBOLS)).repaired).toBe(false);
     expect(syms(['005930', '005930']).repaired).toBe(true);
     expect(syms(['005930', 5]).repaired).toBe(true);
   });

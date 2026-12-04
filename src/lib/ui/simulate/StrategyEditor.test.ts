@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UniverseItem } from '../../data/universe';
-import { MAX_STRATEGIES, newStrategy } from '../../sim/defaults';
+import { MAX_STRATEGIES, MAX_SYMBOLS, newStrategy } from '../../sim/defaults';
 import { patternEntryOf } from '../../sim/patternBlock';
 import { STRATEGY_CAP_MESSAGE } from '../../sim/strategyStore';
 import { defaultCond } from '../../sim/strategyV2';
@@ -307,8 +307,8 @@ describe('종목 구역', () => {
     expect(app.watchlists.groups[0].items).toHaveLength(2); // 관심 그룹은 건드리지 않는다
   });
 
-  it('8종목이 차 있으면 추가 대신 스낵바', async () => {
-    const eight = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'];
+  it('종목이 상한까지 차 있으면 추가 대신 스낵바', async () => {
+    const eight = Array.from({ length: MAX_SYMBOLS }, (_, i) => `A${i + 1}`);
     const { app } = setup((s) => {
       s.universe = { kind: 'symbols', symbols: eight };
     });
@@ -316,7 +316,7 @@ describe('종목 구역', () => {
     await fireEvent.click(screen.getByRole('button', { name: '＋ 종목 추가' }));
     await fireEvent.input(screen.getByRole('searchbox', { name: '종목 검색' }), { target: { value: '삼성전기' } });
     await fireEvent.click(await screen.findByRole('button', { name: '삼성전기 추가' }));
-    expect(currentSnackbar()?.message).toBe('8종목까지 넣을 수 있어요');
+    expect(currentSnackbar()?.message).toBe(`${MAX_SYMBOLS}종목까지 넣을 수 있어요`);
     await settle();
     expect(saved(app).universe).toEqual({ kind: 'symbols', symbols: eight });
   });

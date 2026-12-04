@@ -1,5 +1,5 @@
 <script lang="ts">
-  // 종목: 관심 그룹을 고르거나, 종목 추가 시트로 직접 고른다(최대 8개).
+  // 종목: 관심 그룹을 고르거나, 종목 추가 시트로 직접 고른다(최대 30개).
   import type { UniverseItem } from '../../../data/universe';
   import { MAX_SYMBOLS } from '../../../sim/defaults';
   import type { Strategy } from '../../../sim/types';

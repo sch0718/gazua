@@ -1,7 +1,7 @@
 import { addDays, kstDate } from '../time/kst';
 import type { PatternEntry, Strategy } from './types';
 
-export const MAX_SYMBOLS = 8;
+export const MAX_SYMBOLS = 30;
 export const MAX_STRATEGIES = 20;
 export const MAX_TAKE_STAGES = 3;
 export const NAME_MAX = 30;

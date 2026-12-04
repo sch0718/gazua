@@ -5,6 +5,11 @@ import type { ReleaseNote } from '@sch0718/app-update';
 // 릴리스를 만들 때 여기에 한 줄~세 줄을 더한다.
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: 'v0.16.0',
+    date: '2026-12-04',
+    items: ['전략에 넣을 수 있는 종목이 8개에서 30개로 늘었어요. 분야별 대표주를 폭넓게 시험해 볼 수 있어요.'],
+  },
+  {
     version: 'v0.15.0',
     date: '2026-11-27',
     items: [
