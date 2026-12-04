@@ -376,3 +376,4 @@ bash scripts/macos/auto-agent/uninstall-digest.sh
 - 청산: 손절 −2%, 익절 +5%, 분야 흐름이 15분봉 2개 연속 하락, 15:00 정리, 전날 남은 포지션 정리 중 먼저 걸리는 것이에요.
 - 15분 경계마다 분야별 흐름을 `sector-signals.jsonl`에 한 줄씩 남겨요. 거래량 자료가 없어 대표주는 거래대금 대신 「덜 오른 순서」로 골라요.
 - 환경변수: `SECTOR_SEED`, `SECTOR_TAKE_PCT`, `SECTOR_STOP_PCT`, `SECTOR_MAX_ENTRIES`, `SECTOR_POSITION_PCT`, `SECTOR_BUY_SLIPPAGE_PCT`, `SECTOR_SELL_SLIPPAGE_PCT`(기본 0.3).
+- 예약 설치: `bash scripts/macos/sector-agent/install.sh`(평일 장중 5분마다 판정, 로그 `~/Library/Logs/gazua/sector.log`), 제거는 `uninstall.sh`예요. 선택 설정은 `~/.config/gazua/sector.env`에 둬요.
