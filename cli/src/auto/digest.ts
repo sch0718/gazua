@@ -8,6 +8,8 @@ import type { Ctx } from '../context';
 import { NAVER, naverGet, parseDayBars, parseStockName } from '../naverMarket';
 import { readAutoConfig } from './config';
 import { ledgerPath, readLedgerRaw, type AutoLedger } from './ledger';
+import { REGIME_SUFFIX } from './preset';
+import { regimeTitle, savedRegime } from './regime';
 
 interface DigestDeps { notify?: typeof sendNtfy }
 type DigestResult = { skipped: 'hours' | 'sent' | 'closed' } | { sent: boolean };
@@ -34,7 +36,8 @@ export async function runDigest(ctx: Ctx, deps: DigestDeps = {}): Promise<Digest
   if (readJsonFile<{ date: string }>(path)?.date === today) return { skipped: 'sent' };
   const cfg = readAutoConfig(ctx.env);
   const sources = [{ name: cfg.strategy, path: ledgerPath(ctx.dir, 'dry') },
-    ...(cfg.dryPresets === 'all' ? TEMPLATES.map((t) => ({ name: t.name, path: ledgerPath(ctx.dir, 'dry', t.id) })) : [])];
+    ...(cfg.dryPresets === 'all' ? TEMPLATES.map((t) => ({ name: t.name, path: ledgerPath(ctx.dir, 'dry', t.id) })) : []),
+    ...(cfg.dryRegime ? TEMPLATES.filter((t) => t.regimes.length).map((t) => ({ name: `${t.name}${REGIME_SUFFIX}`, path: ledgerPath(ctx.dir, 'dry', `regime-${t.id}`) })) : [])];
   const ledgers = sources.map((source): { name: string; ledger: AutoLedger | null } => {
     try {
       const ledger = readLedgerRaw(source.path);
@@ -56,6 +59,8 @@ export async function runDigest(ctx: Ctx, deps: DigestDeps = {}): Promise<Digest
     quotes.set(symbol, { name, close });
   }
   const lines: string[] = [];
+  const regime = cfg.dryRegime ? savedRegime(ctx.dir, today) : null;
+  if (regime) lines.push(`오늘 시황: ${regimeTitle(regime)}`);
   for (const { name, ledger } of ledgers) {
     if (lines.length) lines.push('');
     lines.push(name);

@@ -8,6 +8,7 @@ import { createRedactor } from '../output';
 import { cleanupDirs, fakeFetch, makeIo } from '../testing';
 import { runDigest } from './digest';
 import { ledgerPath, readLedger, writeLedger } from './ledger';
+import { regimePath } from './regime';
 
 afterEach(cleanupDirs);
 const today = '2026-11-13';
@@ -115,4 +116,16 @@ it('긴 본문을 3500바이트 안에서 줄 단위로 자르고 끝 문구를 
   expect(Buffer.byteLength(message(t).message)).toBeLessThanOrEqual(3500);
   expect(message(t).message).toMatch(/\n…\(줄임\)\n투자 조언 아님$/);
   expect(message(t).message).not.toContain('�');
+});
+
+it('시황 원장을 켜면 오늘 시황과 시황 원장을 함께 요약한다', async () => {
+  const t = fixture();
+  t.ctx.env.AUTO_DRY_REGIME = 'on';
+  t.seed();
+  t.seed('regime-ma200');
+  writeFileSync(regimePath(t.dir), JSON.stringify({ date: today, regime: 'crash' }));
+  expect(await t.run()).toEqual({ sent: true });
+  expect(message(t).message).toMatch(/^오늘 시황: 급락·고변동장\n/);
+  expect(message(t).message).toContain('200일선 추세 추종(시황)\n거래 없음');
+  expect(message(t).message).toContain('급락 후 단기 반등(시황)\n오늘 기록 없음');
 });
