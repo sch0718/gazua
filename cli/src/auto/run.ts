@@ -1,5 +1,5 @@
 import type { AccountHolding } from '../../../src/lib/providers/types';
-import { fromTemplate, TEMPLATES } from '../../../src/lib/sim/templates';
+import { fromTemplate, TEMPLATES, type Regime } from '../../../src/lib/sim/templates';
 import { resolveSymbols } from '../../../src/lib/sim/validate';
 import { kstDate, kstMinuteOfDay, kstWeekday } from '../../../src/lib/time/kst';
 import { readAlertConfig } from '../alert/config';
@@ -13,9 +13,11 @@ import { PROPOSAL_NOTES } from '../proposals';
 import { authedClient } from '../session';
 import { evaluateAt, warmFrom } from '../signals';
 import { readAutoConfig, type AutoConfig } from './config';
+import { appendJournal } from './journal';
 import { BUY_CUTOFF_MIN, decideBuy, decideSell, toCandles } from './judge';
 import { ledgerPath, readLedger, writeLedger, type AutoLedger, type AutoPosition } from './ledger';
-import { judgeDry, type PresetResult } from './preset';
+import { judgeDry, REGIME_SUFFIX, type PresetResult } from './preset';
+import { todayRegime } from './regime';
 import { tickDown } from './tick';
 
 interface AutoDeps {
@@ -31,6 +33,8 @@ export interface AutoOrder {
 export interface AutoResult {
   mode: 'dry' | 'live'; strategy: string; skipped: 'hours' | 'closed' | 'unknown' | null;
   buys: AutoOrder[]; sells: AutoOrder[]; skippedSymbols: { symbol: string; reason: string }[]; notes: string[]; presets: PresetResult[];
+  /** AUTO_DRY_REGIME=on일 때 오늘 시황. 못 정했으면 null이고 시황 원장은 사지 않는다. */
+  regime?: Regime | null;
 }
 
 /** 오류 알림 뒤 회복 알림을 기다리는 표시(원장 notified에 날짜와 함께 둔다) */
@@ -95,22 +99,32 @@ export async function runAuto(ctx: Ctx, deps: AutoDeps = {}): Promise<AutoResult
     if (ledger.positions.length && ledger.strategyId !== strategy.id) throw new CliError('invalid-args', '포지션이 남아 있어 전략을 바꿀 수 없어요');
     ledger.strategyId = strategy.id;
     const symbols = [...new Set(resolveSymbols(strategy, profile.watchlists))];
-    const presets = mode === 'dry' && cfg.dryPresets === 'all' ? TEMPLATES.map((t) => {
-      const preset = fromTemplate(t, ctx.now(), null, t.name);
-      preset.id = `preset-${t.id}`;
+    // 시황 원장은 프리셋 표(regimes)가 있는 것만 따로 두고, 오늘 시황이 표에 있을 때만 산다. 파는 규칙은 프리셋과 같다.
+    const books = mode !== 'dry' ? [] : [
+      ...(cfg.dryPresets === 'all' ? TEMPLATES.map((t) => ({ t, gated: false })) : []),
+      ...(cfg.dryRegime ? TEMPLATES.filter((t) => t.regimes.length).map((t) => ({ t, gated: true })) : []),
+    ];
+    const presets = books.map(({ t, gated }) => {
+      const preset = fromTemplate(t, ctx.now(), null, gated ? `${t.name}${REGIME_SUFFIX}` : t.name);
+      preset.id = gated ? `regime-${t.id}` : `preset-${t.id}`;
       preset.universe = strategy.universe;
-      const path = ledgerPath(ctx.dir, 'dry', t.id);
+      const path = ledgerPath(ctx.dir, 'dry', gated ? `regime-${t.id}` : t.id);
       const result: PresetResult = { id: preset.id, name: preset.name, buys: [], sells: [] };
       out.presets.push(result);
       try {
         const ledger = readLedger(path, today);
         if (ledger.positions.length && ledger.strategyId !== preset.id) throw new CliError('invalid-args', '포지션이 남아 있어 전략을 바꿀 수 없어요');
-        return { strategy: preset, path, ledger, result };
+        return { strategy: preset, path, ledger, result, regimes: gated ? t.regimes : null };
       } catch (e) {
         result.error = toCliError(e).code;
-        return { strategy: preset, path, ledger: undefined, result };
+        return { strategy: preset, path, ledger: undefined, result, regimes: null };
       }
-    }) : [];
+    });
+    let regime: Regime | null = null;
+    if (mode === 'dry' && cfg.dryRegime) {
+      try { regime = await todayRegime(ctx, today); } catch { /* 시황을 못 받으면 시황 원장만 사지 않는다. */ }
+      out.regime = regime;
+    }
     const primarySymbols = new Set([...symbols, ...ledger.positions.map((p) => p.symbol)]);
     const allSymbols = new Set([...primarySymbols, ...presets.flatMap((p) => p.ledger?.positions.map((pos) => pos.symbol) ?? [])]);
     const fromFor = (s: typeof strategy, l: AutoLedger, symbol: string) => [warmFrom(today, s), ...l.positions.filter((p) => p.symbol === symbol).map((p) => p.boughtAt)].sort()[0];
@@ -227,7 +241,12 @@ export async function runAuto(ctx: Ctx, deps: AutoDeps = {}): Promise<AutoResult
       }
       save();
       // 이름 조회를 기다리는 동안 꺼져도 연습 매도 상태가 남지 않도록 저장한 뒤 거래를 기록한다.
-      if (mode === 'dry') { (ledger!.today.trades ??= []).push({ side, symbol: p.symbol, name: await nameOf(p.symbol), qty: q, price, reason }); save(); }
+      if (mode === 'dry') {
+        const trade = { side, symbol: p.symbol, name: await nameOf(p.symbol), qty: q, price, reason };
+        (ledger!.today.trades ??= []).push(trade);
+        save();
+        appendJournal(ctx.dir, { date: today, book: strategy.id, bookName: strategy.name, ...(regime ? { regime } : {}), ...trade });
+      }
       const status = { dry: '연습', sent: '접수', rejected: '거절', unknown: '결과 불명' }[result];
       const avg = mode === 'live' ? holdings?.find((h) => h.symbol === p.symbol)?.avgPrice : undefined;
       const body = `${q}주, 지정가 ${price}원, 현재가 ${current}원\n이유: ${reason}\n${mode === 'dry' ? '이렇게 보냈을 거예요' : status}${code ? ` (${code})` : ''}${avg === undefined ? '' : `\n토스 평단 ${avg}원`}`
@@ -316,7 +335,8 @@ export async function runAuto(ctx: Ctx, deps: AutoDeps = {}): Promise<AutoResult
         }
         const bars = new Map([...sharedBars].map(([symbol, days]) => [symbol, days.filter((b) => b.date >= fromFor(p.strategy, p.ledger!, symbol))]));
         Object.assign(p.result, await judgeDry(p.strategy, p.ledger, bars, { symbols, cfg, path: p.path, now: ctx.now,
-          canJudge: () => inHours(ctx.now()) && kstDate(ctx.now()) === today, nameOf }));
+          canJudge: () => inHours(ctx.now()) && kstDate(ctx.now()) === today, nameOf, dir: ctx.dir, regime,
+          canBuy: !p.regimes || (regime !== null && p.regimes.includes(regime)) }));
       } catch (e) { p.result.error = toCliError(e).code; }
     }
     if (dayCloseMin !== undefined) {

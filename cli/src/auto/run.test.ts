@@ -9,6 +9,7 @@ import { CliError } from '../errors';
 import { createRedactor } from '../output';
 import { cleanupDirs, fakeFetch, makeIo } from '../testing';
 import * as signals from '../signals';
+import { journalPath } from './journal';
 import { ledgerPath, readLedger, writeLedger, type AutoPosition } from './ledger';
 import { runAuto } from './run';
 
@@ -472,4 +473,30 @@ it('공유 조회의 긴 이력은 전략·종목별로 잘라 판정하고 프�
   expect(result.presets.find((p) => p.id === 'preset-ma200')?.buys).toHaveLength(1);
   expect(readLedger(ledgerPath(t.dir, 'dry', 'ma200'), today).today.trades).toMatchObject([{ side: 'BUY', symbol: '005930', name: '시험 종목' }]);
   expect(alerts(t)).toHaveLength(0);
+});
+
+it.each([['up', 1], ['range', 0]] as const)('시황 원장은 오늘 시황(%s)이 프리셋 표에 있을 때만 사고 거래를 날짜·시황과 함께 쌓는다', async (regime, buys) => {
+  const t = fixture();
+  t.ctx.env.AUTO_DRY_REGIME = 'on';
+  const days = Array.from({ length: 220 }, (_, i) => ({ localDate: addDays(today, i - 219).replaceAll('-', ''), openPrice: 800 + i, closePrice: 800 + i }));
+  const index = days.map((b, i) => (regime === 'up' ? b : { ...b, openPrice: 800 + (i % 2), closePrice: 800 + (i % 2) }));
+  const originalFetch = t.ctx.fetch;
+  const quotes = fakeFetch((c) => ({ body: c.url.pathname.includes('/index/') ? index : days }));
+  t.ctx.fetch = (input, init) => String(input).includes('/chart/domestic/') ? quotes(input, init) : originalFetch(input, init);
+  const result = await t.run();
+  expect(result.regime).toBe(regime);
+  // 표(regimes)가 있는 프리셋만 시황 원장을 둔다. 프리셋 연습(AUTO_DRY_PRESETS)은 꺼져 있다.
+  expect(result.presets.map((p) => p.id)).toEqual(TEMPLATES.filter((x) => x.regimes.length).map((x) => `regime-${x.id}`));
+  expect(result.presets.find((p) => p.id === 'regime-ma200')?.buys).toHaveLength(buys);
+  expect(readLedger(ledgerPath(t.dir, 'dry', 'regime-ma200'), today)).toMatchObject({ strategyId: 'regime-ma200', today: { judgedDate: today } });
+  const journal = readFileSync(journalPath(t.dir), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  expect(journal.filter((e) => e.book === 'regime-ma200')).toMatchObject(buys ? [{ date: today, regime, side: 'BUY', symbol: '005930', bookName: '200일선 추세 추종(시황)' }] : []);
+  expect(journal.find((e) => e.book === t.strategy.id)).toMatchObject({ date: today, regime, side: 'BUY' });
+});
+it('시황을 못 받으면 시황 원장은 사지 않고 주 전략은 그대로 돈다', async () => {
+  const t = fixture();
+  t.ctx.env.AUTO_DRY_REGIME = 'on';
+  const result = await t.run();
+  expect(result).toMatchObject({ regime: null, buys: [{ symbol: '005930', result: 'dry' }] });
+  expect(result.presets.every((p) => !p.error && !p.buys.length)).toBe(true);
 });

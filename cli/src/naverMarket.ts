@@ -103,6 +103,7 @@ export const NAVER = {
   futuresDay: (sym: 'ES' | 'NQ', from: string, to: string): string => `${BASE}/chart/foreign/futures/${sym}cv1/day?${dayQuery(from, to)}`,
   itemWeek: (code: string): string => `${BASE}/chart/domestic/item/${encodeURIComponent(code)}?periodType=week`,
   itemDay: (code: string, from: string, to: string): string => `${BASE}/chart/domestic/item/${encodeURIComponent(code)}/day?${dayQuery(from, to)}`,
+  indexDay: (id: 'KOSPI' | 'KOSDAQ', from: string, to: string): string => `${BASE}/chart/domestic/index/${id}/day?${dayQuery(from, to)}`,
   marketIndex: (kind: 'oil' | 'rate' | 'dollar'): string => `${BASE}/marketindex/${({ oil: 'energy/CLcv1', rate: 'bond/US10YT=RR', dollar: 'exchange/.DXY' })[kind]}`,
   kospiStatus: 'https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI',
   stockBasic: (code: string): string => `https://m.stock.naver.com/api/stock/${encodeURIComponent(code)}/basic`,
