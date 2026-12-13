@@ -2,6 +2,7 @@
 // 글자·장면·움직임 CSS·SVG 틀 같은 기반 함수는 @sch0718/motion-kit에 있다.
 import { readFileSync } from 'node:fs';
 import { effects, text, textWidth } from '@sch0718/motion-kit';
+import { mergeTokenBlocks, readTokenBlocks } from '@sch0718/token-check';
 
 export const FONT =
   "'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
@@ -17,15 +18,10 @@ export const MOTION = {
  * 앞 파일(범용 토큰)을 뒤 파일(앱 토큰)이 덮는다. 앱이 불러오는 순서와 같다.
  */
 export function loadTheme(cssPaths) {
-  const block = (css, selector) => {
-    const start = css.indexOf(`${selector} {`);
-    if (start < 0) throw new Error(`tokens.css에 ${selector} 블록이 없어요`);
-    const body = css.slice(start, css.indexOf('\n}', start));
-    return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-  };
-  const files = cssPaths.map((p) => readFileSync(p, 'utf8'));
-  const light = Object.assign({}, ...files.map((css) => block(css, ':root')));
-  const dark = Object.assign({ ...light }, ...files.map((css) => block(css, ":root[data-theme='dark']")));
+  // token-check 0.1.0은 @import 직후의 :root를 읽지 못한다.
+  const { light, darkFixed } = mergeTokenBlocks(
+    ...cssPaths.map((p) => readTokenBlocks(readFileSync(p, 'utf8').replace(/@import[^;]*;/g, ''))),
+  );
   const pick = (v) => ({
     bg: v.bg,
     surface: v.surface,
@@ -47,7 +43,7 @@ export function loadTheme(cssPaths) {
     etf: v['etf-1'],
     s: Array.from({ length: 10 }, (_, i) => v[`s${i + 1}`]),
   });
-  return { light: pick(light), dark: pick(dark) };
+  return { light: pick(light), dark: pick({ ...light, ...darkFixed }) };
 }
 
 /** 폭 `maxW`를 넘으면 뒤를 자르고 …를 붙인다. */

@@ -52,8 +52,8 @@ describe('소셜 세션', () => {
     const h = harness({ social: true });
     h.env.KAKAO_CLIENT_SECRET = secret;
     h.fake.secrets.kakao = '';
-    const fetch = h.deps.socialFetch!;
-    h.deps.socialFetch = async (input, init) => {
+    const fetch = h.deps.fetch;
+    h.deps.fetch = async (input, init) => {
       expect(new URLSearchParams(String(init?.body)).has('client_secret')).toBe(false);
       return fetch(input, init);
     };

@@ -15,7 +15,7 @@ export default {
       now: Date.now,
       certs: { key: async () => null },
       socialKeys: fake.keys,
-      socialFetch: fake.fetch,
+      fetch: fake.fetch,
       random: (n) => crypto.getRandomValues(new Uint8Array(n)),
       uuid: () => crypto.randomUUID(),
       log: (line) => console.log(line),
