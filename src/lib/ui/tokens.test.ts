@@ -12,8 +12,7 @@ const files = [
   readFileSync(new URL('./tokens.css', import.meta.url), 'utf8'),
 ];
 const css = files.join('\n');
-// token-check 0.1.0은 @import 직후의 :root를 읽지 못한다(scripts/motion/kit.mjs와 같은 우회).
-const blocks = mergeTokenBlocks(...files.map((file) => readTokenBlocks(file.replace(/@import[^;]*;/g, ''))));
+const blocks = mergeTokenBlocks(...files.map((file) => readTokenBlocks(file)));
 const { light, darkAuto, darkFixed } = blocks;
 
 /** 같은 선택자 블록을 두 파일에서 모두 찾아 이어 붙인다. */

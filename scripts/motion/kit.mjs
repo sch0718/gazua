@@ -18,9 +18,8 @@ export const MOTION = {
  * 앞 파일(범용 토큰)을 뒤 파일(앱 토큰)이 덮는다. 앱이 불러오는 순서와 같다.
  */
 export function loadTheme(cssPaths) {
-  // token-check 0.1.0은 @import 직후의 :root를 읽지 못한다.
   const { light, darkFixed } = mergeTokenBlocks(
-    ...cssPaths.map((p) => readTokenBlocks(readFileSync(p, 'utf8').replace(/@import[^;]*;/g, ''))),
+    ...cssPaths.map((p) => readTokenBlocks(readFileSync(p, 'utf8'))),
   );
   const pick = (v) => ({
     bg: v.bg,
