@@ -14,6 +14,7 @@ export default {
       now: Date.now,
       certs: { key: async (kid) => (kid === 'smoke' ? key : null) },
       socialKeys: { kakao: { key: async () => null }, naver: { key: async () => null } },
+      fetch: () => { throw new Error('이 시험에서는 공급자를 호출하지 않습니다'); },
       random: (n) => crypto.getRandomValues(new Uint8Array(n)),
       uuid: () => crypto.randomUUID(),
       log: (l) => console.log(l),

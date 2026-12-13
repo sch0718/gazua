@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@sch0718/app-update':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.3.0
+        version: 0.3.0
       '@sch0718/kakao-share':
         specifier: 0.1.1
         version: 0.1.1
@@ -37,20 +37,23 @@ importers:
         specifier: 1.63.0
         version: 1.63.0
       '@sch0718/firebase-session':
-        specifier: 0.5.0
-        version: 0.5.0(firebase@12.19.0)
+        specifier: 0.7.0
+        version: 0.7.0(firebase@12.19.0)
       '@sch0718/license-notices':
         specifier: 0.1.0
         version: 0.1.0
       '@sch0718/motion-kit':
+        specifier: 0.2.0
+        version: 0.2.0
+      '@sch0718/token-check':
         specifier: 0.1.0
         version: 0.1.0
       '@sch0718/ui-svelte':
         specifier: 0.4.0
         version: 0.4.0(svelte@5.57.2)
       '@sch0718/vite-app':
-        specifier: 0.1.1
-        version: 0.1.1(vite-plugin-pwa@2.0.0(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))(workbox-build@7.4.1)(workbox-window@7.4.1))(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))
+        specifier: 0.3.0
+        version: 0.3.0(vite-plugin-pwa@2.0.0(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))(workbox-build@7.4.1)(workbox-window@7.4.1))(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))
       '@sveltejs/vite-plugin-svelte':
         specifier: ^5.1.1
         version: 5.1.1(svelte@5.57.2)(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))
@@ -133,8 +136,8 @@ importers:
   sync-worker:
     dependencies:
       '@sch0718/firebase-session':
-        specifier: 0.5.0
-        version: 0.5.0(firebase@12.19.0)
+        specifier: 0.7.0
+        version: 0.7.0(firebase@12.19.0)
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20260702.1
@@ -1766,16 +1769,13 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@sch0718/app-update@0.1.0':
-    resolution: {integrity: sha512-0YHOpIUqRYkpCRHav/h2Xdv1yEUC24kOQllzgDxTHTorwU9OZF+yWyzpNYBL8JCmFn/UesX6nclULrWGIw2K6w==, tarball: https://npm.pkg.github.com/download/@sch0718/app-update/0.1.0/ebc87acda286a7f62768d0c968036293bf70b0e2}
+  '@sch0718/app-update@0.3.0':
+    resolution: {integrity: sha512-81Rr7IvYLApd/rsi0XZkY6atzCzPNElEj04Z5CoJ7NzQ1I2ACGxyZmFt/uJWvpgn/MWW25jd9QsWCxFxfKiqLg==, tarball: https://npm.pkg.github.com/download/@sch0718/app-update/0.3.0/c3e87809dffb9cc93c8563ad43b21db6acf6fce7}
 
-  '@sch0718/firebase-session@0.5.0':
-    resolution: {integrity: sha512-158gYMN/piLW/Blw/oEs3H/NHzXMwWeo+GjivjVFYuKZkFM2Bf5dJtYSTvsuIoD5ZecrFLVoHrHHWtk5wzKTbg==, tarball: https://npm.pkg.github.com/download/@sch0718/firebase-session/0.5.0/c2926d5703d91944a984feabbf764aad2b978d73}
+  '@sch0718/firebase-session@0.7.0':
+    resolution: {integrity: sha512-t99tAaC6f1DHG7jbOTr1OpaWDBRe/DT6yEZsN6FXiKmStqaLzt9CHl3+lXI6AdmaFsCazaaBsROfoqbaSBUuwg==, tarball: https://npm.pkg.github.com/download/@sch0718/firebase-session/0.7.0/28a9460b3b25a7600f41282357c8281604d24ed5}
     peerDependencies:
       firebase: ^12.0.0
-    peerDependenciesMeta:
-      firebase:
-        optional: true
 
   '@sch0718/kakao-share@0.1.1':
     resolution: {integrity: sha512-kdct0RCf/R2opgkGYnePJEIDGR7t5gH7xdaLJh8or9skqPrEyJXb/j8KZCQkxhjLqjkaSVqpWRMqPYFNtPCqNw==, tarball: https://npm.pkg.github.com/download/@sch0718/kakao-share/0.1.1/b004e9d981adb6d5f1227e1120fc0b2b05988f93}
@@ -1784,20 +1784,23 @@ packages:
     resolution: {integrity: sha512-sCJ65Cj0SoXdeeCf8qYP12nJ813YEXmDLA38YIz/Ct0CkcbpCuy8b2FI2POXbH3Z71YyTo2eTDKqp35pHE7trg==, tarball: https://npm.pkg.github.com/download/@sch0718/license-notices/0.1.0/147b9d45ae06fe1265466c0ae13a26730f17af3d}
     engines: {node: '>=22'}
 
-  '@sch0718/motion-kit@0.1.0':
-    resolution: {integrity: sha512-XrHb+CtScRVxSNlgpK8HpaoEpTvd9lWg3rzRVLA5rzHxHk+24A4+3WOVwGVM6LN6v7w4mPKFTqCN1XJIOnSR0A==, tarball: https://npm.pkg.github.com/download/@sch0718/motion-kit/0.1.0/d8cde1651a14c577d909277d022f5c4b18a184d3}
+  '@sch0718/motion-kit@0.2.0':
+    resolution: {integrity: sha512-uzMKUZ25oJ1rjOyfcywrNGNUOL7desyUGIrywf/dICY7Qx6gzzZ+M4ONk+b+txlSoQrXN5vOAUQqgFCLcEJaAw==, tarball: https://npm.pkg.github.com/download/@sch0718/motion-kit/0.2.0/831ba1de940cf0ab3510cbb4d89bfaa147cdcd45}
     engines: {node: '>=22'}
 
   '@sch0718/seen-store@0.1.0':
     resolution: {integrity: sha512-RHPUy1yySNSbRsmAa4jlemTl2I43mRhCOK5tMQvuNMCq+9Y0RnwpJHaaPvTIqsfdsRrAqwVfDvMDobAmWHPEAg==, tarball: https://npm.pkg.github.com/download/@sch0718/seen-store/0.1.0/445958d792aba693e9f6ab294a1e1dd96d189d7d}
+
+  '@sch0718/token-check@0.1.0':
+    resolution: {integrity: sha512-q8/hI3mfctucYSPZERrfCbEnljNYwwWuFZtaGEDuNtok0L5JOmjcLfxPjZwiVDpA2eS4P5g0ifUjWL574Mrn9Q==, tarball: https://npm.pkg.github.com/download/@sch0718/token-check/0.1.0/ac24132e1325848e5caab701faf656eed75ed5b0}
 
   '@sch0718/ui-svelte@0.4.0':
     resolution: {integrity: sha512-1/OopcHRqyIy/ztjtLRLICwn+Q0fx7bYWZq9Ctc4hsdFrMQY1yX7xlM3ZEOmuFot641aXZ9Yu2TVNiV6esV+3g==, tarball: https://npm.pkg.github.com/download/@sch0718/ui-svelte/0.4.0/31cc1dd44fc33b385c928bca3d610cd9225b9f59}
     peerDependencies:
       svelte: ^5.57.0
 
-  '@sch0718/vite-app@0.1.1':
-    resolution: {integrity: sha512-l13AE2odwtrXB9VHxqmZ5Ug1jqAD70eFy2c3bVG3Y7G8tNY7zvdkw821o27nVXemsnO7XGcDbN8SNSxHjsKxdQ==, tarball: https://npm.pkg.github.com/download/@sch0718/vite-app/0.1.1/3b7121d36a542dfd69db19c930f55c34059b759e}
+  '@sch0718/vite-app@0.3.0':
+    resolution: {integrity: sha512-J2nVORxn8OpfS4hxCOKyjFemWxLDFZpR3sAtFXcC3XT3hRVN1G5uFNsOIDoZoTpiqjJ5t2i76PXlfUrkDy9f0w==, tarball: https://npm.pkg.github.com/download/@sch0718/vite-app/0.3.0/8c2a649f18b1114ec8296f7d06f53de51de8d089}
     peerDependencies:
       vite: ^6.0.0 || ^7.0.0 || ^8.0.0
       vite-plugin-pwa: ^2.0.0
@@ -2050,6 +2053,9 @@ packages:
   chokidar@4.0.3:
     resolution: {integrity: sha512-Qgzu8kfBvo+cA4962jnP1KkS6Dop5NS6g7R5LFYJr4b8Ub94PPQXUksCw9PvXoeXPRRddRNC5C1JQUR2SMGtnA==}
     engines: {node: '>= 14.16.0'}
+
+  chroma-js@3.2.0:
+    resolution: {integrity: sha512-os/OippSlX1RlWWr+QDPcGUZs0uoqr32urfxESG9U93lhUfbnlyckte84Q8P1UQY/qth983AS1JONKmLS4T0nw==}
 
   cliui@8.0.1:
     resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
@@ -2541,6 +2547,9 @@ packages:
 
   jose@6.2.13:
     resolution: {integrity: sha512-7TIg10ZE1x82YediN+lcrPNvGMKge9yFHQD+Qho/b8y2adfugU3AsvvHfxV0fzyFllT6l9xCjf4RWY9g/Z9PJQ==}
+
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -4942,27 +4951,30 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.64.5':
     optional: true
 
-  '@sch0718/app-update@0.1.0': {}
+  '@sch0718/app-update@0.3.0': {}
 
-  '@sch0718/firebase-session@0.5.0(firebase@12.19.0)':
+  '@sch0718/firebase-session@0.7.0(firebase@12.19.0)':
     dependencies:
-      jose: 6.2.13
-    optionalDependencies:
       firebase: 12.19.0
+      jose: 6.3.1
 
   '@sch0718/kakao-share@0.1.1': {}
 
   '@sch0718/license-notices@0.1.0': {}
 
-  '@sch0718/motion-kit@0.1.0': {}
+  '@sch0718/motion-kit@0.2.0': {}
 
   '@sch0718/seen-store@0.1.0': {}
+
+  '@sch0718/token-check@0.1.0':
+    dependencies:
+      chroma-js: 3.2.0
 
   '@sch0718/ui-svelte@0.4.0(svelte@5.57.2)':
     dependencies:
       svelte: 5.57.2
 
-  '@sch0718/vite-app@0.1.1(vite-plugin-pwa@2.0.0(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))(workbox-build@7.4.1)(workbox-window@7.4.1))(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))':
+  '@sch0718/vite-app@0.3.0(vite-plugin-pwa@2.0.0(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))(workbox-build@7.4.1)(workbox-window@7.4.1))(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))':
     dependencies:
       vite: 6.4.4(@types/node@22.20.5)(terser@5.51.2)
       vite-plugin-pwa: 2.0.0(vite@6.4.4(@types/node@22.20.5)(terser@5.51.2))(workbox-build@7.4.1)(workbox-window@7.4.1)
@@ -5233,6 +5245,8 @@ snapshots:
   chokidar@4.0.3:
     dependencies:
       readdirp: 4.1.2
+
+  chroma-js@3.2.0: {}
 
   cliui@8.0.1:
     dependencies:
@@ -5844,6 +5858,8 @@ snapshots:
       picocolors: 1.1.1
 
   jose@6.2.13: {}
+
+  jose@6.3.1: {}
 
   js-tokens@4.0.0: {}
 

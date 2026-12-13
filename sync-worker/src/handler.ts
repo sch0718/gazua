@@ -1,8 +1,8 @@
 // 개인 동기화 Worker의 라우터. 증권사 호출은 없다(프록시와 분리). 로그에는 메서드·경로 패턴·상태·시간만 남긴다.
 import {
-  CertsUnavailableError,
   corsHeaders,
   errorBody,
+  errorResponse,
   HttpError,
   json,
   matchOrigin,
@@ -124,12 +124,9 @@ async function guard(req: Request, deps: SyncDeps, pattern: () => string, fn: ()
   try {
     return await fn();
   } catch (e) {
-    if (e instanceof HttpError) return json(e.status, errorBody(e.code, e.extra));
-    if (e instanceof CertsUnavailableError) return json(503, errorBody('certs-unavailable'));
     // 패키지의 설정 안내(예: 0002 마이그레이션 누락)만 문구를 남긴다. 그 밖의 오류는 이름만 남긴다(요청 정보가 섞일 수 있어서).
     const hint = e instanceof Error && e.message.startsWith('@sch0718/firebase-session:') ? ` ${e.message}` : '';
-    deps.log(`${req.method} ${pattern()} internal ${e instanceof Error ? e.name : 'error'}${hint}`);
-    return json(500, errorBody('internal'));
+    return errorResponse(e, (name) => deps.log(`${req.method} ${pattern()} internal ${name}${hint}`));
   }
 }
 

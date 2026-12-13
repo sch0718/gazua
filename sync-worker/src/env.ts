@@ -1,4 +1,4 @@
-import type { CertSource, D1Database, SocialProvider } from '@sch0718/firebase-session/worker';
+import type { D1Database, SessionDeps } from '@sch0718/firebase-session/worker';
 
 export interface SyncEnv {
   DB: D1Database;
@@ -28,19 +28,6 @@ export interface SyncEnv {
   MEMBER_LIMIT?: string;
 }
 
-/** 테스트에서 바꿔 끼우는 것들. */
-export interface SyncDeps {
-  now: () => number;
-  certs: CertSource;
-  /** isolate마다 재사용하는 공급자별 공개키 캐시. */
-  socialKeys: Record<SocialProvider, CertSource>;
-  /** 테스트와 로컬 개발에서 공급자 토큰 교환을 바꿔 끼운다. */
-  socialFetch?: typeof fetch;
-  /** 32바이트 무작위 값. */
-  random: (n: number) => Uint8Array;
-  uuid: () => string;
-  /** 메서드·경로 패턴·상태·시간만 받는다. 토큰·본문·이메일은 넘기지 않는다. */
-  log: (line: string) => void;
-}
+export type SyncDeps = SessionDeps;
 
 export const DAY = 24 * 60 * 60 * 1000;

@@ -48,7 +48,7 @@ export function harness(opts: { allowed?: string; social?: SocialOptions } = {})
     now: () => clock.now,
     certs,
     socialKeys: opts.social ? fake.keys : { kakao: { key: async () => null }, naver: { key: async () => null } },
-    ...(opts.social && { socialFetch: fake.fetch }),
+    fetch: opts.social ? fake.fetch : () => { throw new Error('이 시험에서는 공급자를 호출하지 않습니다'); },
     random: (len) => crypto.getRandomValues(new Uint8Array(len)),
     uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`,
     log: (l) => logs.push(l),
